@@ -1,0 +1,33 @@
+plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+}
+
+version = project.mod_version
+group = 'pl.proxyvpn'
+base { archivesName = 'proxyvpn' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Netty proxy handler nie jest w Minecrafcie - doklejamy go do moda
+    implementation "io.netty:netty-handler-proxy:${project.netty_version}"
+    implementation "io.netty:netty-codec-socks:${project.netty_version}"
+    include "io.netty:netty-handler-proxy:${project.netty_version}"
+    include "io.netty:netty-codec-socks:${project.netty_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") { expand "version": project.version }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
